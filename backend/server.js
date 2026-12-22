@@ -51,6 +51,7 @@ app.get('/api/health', async (req, res) => {
     res.json({ status: 'ok' });
   } catch (err) {
     console.error('Health check failed:', err);
+    console.error('Health check is failed for some reason, maybe database is not reachable');
     res.status(500).json({ status: 'error', message: 'Database not reachable' });
   }
 });

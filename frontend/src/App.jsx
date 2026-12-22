@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import TaskItem from './components/TaskItem.jsx';
 import VersionFooter from './components/VersionFooter.jsx';
+import ThemeToggle from './components/ThemeToggle.jsx';
 import { readError } from './api.js';
 
 // The main component: holds the task list and everything the page needs to remember
@@ -73,7 +74,10 @@ export default function App() {
   return (
     <div className="page">
       <main className="container">
-        <h1>Tasks</h1>
+        <header className="header">
+          <h1>Tasks</h1>
+          <ThemeToggle />
+        </header>
 
         <form onSubmit={handleSubmit} className="task-form">
           <input

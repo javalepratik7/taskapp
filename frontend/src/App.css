@@ -1,9 +1,49 @@
-/* App.css: simple styling for the whole page */
+/* App.css: simple styling for the whole page, with light and dark themes */
+
+/* ----- Theme colours -----
+   Every colour lives in a CSS variable. The light values are the default;
+   when <html data-theme="dark"> is set, the dark values replace them. */
+:root {
+  color-scheme: light; /* tells the browser to draw inputs/checkboxes in light style */
+  --bg: #f5f5f5;
+  --card: #ffffff;
+  --text: #222222;
+  --muted: #666666;
+  --border: #e5e5e5;
+  --input-bg: #ffffff;
+  --input-border: #b5b5b5;
+  --button-bg: #efefef;
+  --danger: #b00020;
+  --footer-bg: #222222;
+  --footer-text: #dddddd;
+  --footer-muted: #aaaaaa;
+  --badge-bg: #ffd54f;
+  --badge-text: #000000;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark; /* dark-style inputs, checkboxes and scrollbars */
+  --bg: #121212;
+  --card: #1e1e1e;
+  --text: #e8e8e8;
+  --muted: #a0a0a0;
+  --border: #333333;
+  --input-bg: #2a2a2a;
+  --input-border: #555555;
+  --button-bg: #333333;
+  --danger: #ff6b6b;
+  --footer-bg: #000000;
+  --footer-text: #dddddd;
+  --footer-muted: #999999;
+  --badge-bg: #ffd54f;
+  --badge-text: #000000;
+}
+
 body {
   font-family: system-ui, sans-serif;
-  background: #f5f5f5;
+  background: var(--bg);
+  color: var(--text);
   margin: 0;
-  color: #222;
 }
 
 /* Full-height column so the footer sits at the bottom */
@@ -19,8 +59,16 @@ body {
   box-sizing: border-box;
   margin: 40px auto;
   padding: 24px;
-  background: #fff;
+  background: var(--card);
   border-radius: 8px;
+}
+
+/* Title on the left, theme button on the right */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
 /* ----- Form ----- */
@@ -32,16 +80,29 @@ body {
 .task-form input {
   flex: 1;
   padding: 8px;
+  background: var(--input-bg);
+  color: var(--text);
+  border: 1px solid var(--input-border);
+  border-radius: 4px;
 }
 
 button {
   padding: 8px 12px;
   cursor: pointer;
+  background: var(--button-bg);
+  color: var(--text);
+  border: 1px solid var(--input-border);
+  border-radius: 4px;
 }
 
 button:disabled {
   cursor: not-allowed;
   opacity: 0.6;
+}
+
+.theme-toggle {
+  font-size: 0.9rem;
+  white-space: nowrap;
 }
 
 /* ----- Task list ----- */
@@ -57,7 +118,7 @@ button:disabled {
   justify-content: space-between;
   gap: 8px;
   padding: 8px 0;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--border);
 }
 
 .task-label {
@@ -72,24 +133,23 @@ button:disabled {
 /* Done tasks get a line through them */
 .task.done .task-title {
   text-decoration: line-through;
-  color: #888;
+  color: var(--muted);
 }
 
 .delete-button {
   padding: 4px 8px;
   font-size: 0.85rem;
-  color: #b00020;
-  background: #fff;
-  border: 1px solid #b00020;
-  border-radius: 4px;
+  color: var(--danger);
+  background: transparent;
+  border: 1px solid var(--danger);
 }
 
 .empty {
-  color: #666;
+  color: var(--muted);
 }
 
 .error {
-  color: #b00020;
+  color: var(--danger);
 }
 
 /* ----- Footer ----- */
@@ -98,8 +158,8 @@ button:disabled {
   padding: 16px;
   text-align: center;
   font-size: 1.1rem;
-  background: #222;
-  color: #ddd;
+  background: var(--footer-bg);
+  color: var(--footer-text);
 }
 
 /* The version number stands out so you can tell builds apart at a glance */
@@ -107,12 +167,12 @@ button:disabled {
   display: inline-block;
   padding: 2px 10px;
   border-radius: 4px;
-  background: #ffd54f;
-  color: #000;
+  background: var(--badge-bg);
+  color: var(--badge-text);
   font-family: ui-monospace, monospace;
   font-size: 1.25rem;
 }
 
 .environment {
-  color: #aaa;
+  color: var(--footer-muted);
 }
