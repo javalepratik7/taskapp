@@ -1,0 +1,37 @@
+/* App.css: a little styling to keep the page readable */
+body {
+  font-family: system-ui, sans-serif;
+  background: #f5f5f5;
+  margin: 0;
+}
+
+.container {
+  max-width: 480px;
+  margin: 40px auto;
+  padding: 24px;
+  background: #fff;
+  border-radius: 8px;
+}
+
+.task-form {
+  display: flex;
+  gap: 8px;
+}
+
+.task-form input {
+  flex: 1;
+  padding: 8px;
+}
+
+.task-list {
+  padding-left: 20px;
+}
+
+.task-list li.done {
+  text-decoration: line-through;
+  color: #888;
+}
+
+.error {
+  color: #c00;
+}

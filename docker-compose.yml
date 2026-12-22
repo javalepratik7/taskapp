@@ -1,0 +1,51 @@
+# docker-compose.yml: runs the whole app (MySQL + Express API + React/nginx) with one command:
+#   docker compose up --build
+# Values like ${MYSQL_PASSWORD} are read from the .env file next to this file.
+
+services:
+  # ---------- MySQL database ----------
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}   # must be "taskapp" (db/init.sql uses that name)
+      MYSQL_USER: ${MYSQL_USER}           # an app user, so the backend doesn't log in as root
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+    volumes:
+      - db-data:/var/lib/mysql                              # keeps data between restarts
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql  # runs once on an empty volume
+    healthcheck:
+      # 127.0.0.1 (not "localhost") forces a TCP connection. While MySQL is still running
+      # its first-time setup it only accepts local socket connections, so this check
+      # stays unhealthy until the real server is up and init.sql has finished.
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # ---------- Express API ----------
+  backend:
+    build: ./backend
+    environment:
+      DB_HOST: db            # the service name acts as the hostname
+      DB_USER: ${MYSQL_USER}
+      DB_PASSWORD: ${MYSQL_PASSWORD}
+      DB_NAME: ${MYSQL_DATABASE}
+      # Lets mysql2 fetch MySQL 8's login key. OK here: the db is only on Docker's private network
+      DB_ALLOW_PUBLIC_KEY_RETRIEVAL: "true"
+    depends_on:
+      db:
+        condition: service_healthy   # wait until MySQL is actually ready
+    # No "ports:" here: only the frontend's nginx talks to the backend, over Docker's network
+
+  # ---------- React app served by nginx ----------
+  frontend:
+    build: ./frontend
+    ports:
+      - "8080:80"            # open http://localhost:8080 on your machine
+    depends_on:
+      - backend              # nginx needs the "backend" hostname to exist when it starts
+
+# Named volume Docker manages for the MySQL data files
+volumes:
+  db-data:

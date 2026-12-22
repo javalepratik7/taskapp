@@ -1,0 +1,5 @@
+# Don't copy local installs or build output into the image;
+# the Dockerfile installs and builds fresh inside the container
+node_modules
+dist
+npm-debug.log
