@@ -1,22 +1,30 @@
-// App.jsx: the single page of the app. It shows the task list and a form.
+// App.jsx: the single page of the app. It loads the tasks, shows the form
+// and the list, and talks to the backend whenever something changes.
 import { useEffect, useState } from 'react';
+import TaskItem from './components/TaskItem.jsx';
+import VersionFooter from './components/VersionFooter.jsx';
+import { readError } from './api.js';
 
+// The main component: holds the task list and everything the page needs to remember
 export default function App() {
-  const [tasks, setTasks] = useState([]);   // the list of tasks from the API
-  const [title, setTitle] = useState('');   // what the user is typing
-  const [error, setError] = useState('');   // an error message to show, if any
-  const [loading, setLoading] = useState(true);
+  const [tasks, setTasks] = useState([]);           // tasks from the API
+  const [loading, setLoading] = useState(true);     // true until the first load finishes
+  const [listError, setListError] = useState('');   // problems loading/updating/deleting
+  const [title, setTitle] = useState('');           // what the user is typing in the form
+  const [submitting, setSubmitting] = useState(false); // true while "Add" is in progress
+  const [formError, setFormError] = useState('');   // error from adding a task
 
-  // Load the tasks once, when the page first opens
+  // Load all tasks once, when the page first opens
   useEffect(() => {
+    // Fetches the task list and stores it (or the error) in state
     async function loadTasks() {
       try {
-        // Relative URL: Vite's proxy sends this to http://localhost:3000
+        // Relative URL: Vite (in dev) or nginx (in Docker) forwards /api to the backend
         const res = await fetch('/api/tasks');
-        if (!res.ok) throw new Error('Could not load tasks');
+        if (!res.ok) throw new Error(await readError(res));
         setTasks(await res.json());
       } catch (err) {
-        setError(err.message);
+        setListError(err.message);
       } finally {
         setLoading(false);
       }
@@ -24,10 +32,11 @@ export default function App() {
     loadTasks();
   }, []);
 
-  // Runs when the form is submitted
+  // Runs when the form is submitted: sends the new title to the backend
   async function handleSubmit(event) {
     event.preventDefault(); // stop the browser from reloading the page
-    if (!title.trim()) return;
+    setSubmitting(true);    // disables the button so the task can't be added twice
+    setFormError('');
 
     try {
       const res = await fetch('/api/tasks', {
@@ -35,46 +44,73 @@ export default function App() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ title }),
       });
-      if (!res.ok) throw new Error('Could not add task');
+      if (!res.ok) throw new Error(await readError(res)); // e.g. "Title cannot be empty"
 
       const newTask = await res.json();
-      setTasks([newTask, ...tasks]); // put the new task at the top
-      setTitle('');                  // clear the input
-      setError('');
+      setTasks((current) => [newTask, ...current]); // new task goes at the top
+      setTitle('');                                 // clear the input
     } catch (err) {
-      setError(err.message);
+      setFormError(err.message);
+    } finally {
+      setSubmitting(false); // re-enable the button whether it worked or not
     }
   }
 
+  // Called by a TaskItem after the backend saved a change: swap in the updated task
+  function handleTaskUpdated(updatedTask) {
+    setTasks((current) =>
+      current.map((task) => (task.id === updatedTask.id ? updatedTask : task))
+    );
+    setListError('');
+  }
+
+  // Called by a TaskItem after the backend deleted it: drop it from the list
+  function handleTaskDeleted(id) {
+    setTasks((current) => current.filter((task) => task.id !== id));
+    setListError('');
+  }
+
   return (
-    <main className="container">
-      <h1>Tasks</h1>
+    <div className="page">
+      <main className="container">
+        <h1>Tasks</h1>
 
-      <form onSubmit={handleSubmit} className="task-form">
-        <input
-          type="text"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="What needs doing?"
-        />
-        <button type="submit">Add</button>
-      </form>
+        <form onSubmit={handleSubmit} className="task-form">
+          <input
+            type="text"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="What needs doing?"
+            aria-label="New task title"
+          />
+          <button type="submit" disabled={submitting}>
+            {submitting ? 'Adding…' : 'Add'}
+          </button>
+        </form>
 
-      {error && <p className="error">{error}</p>}
+        {formError && <p className="error" role="alert">{formError}</p>}
+        {listError && <p className="error" role="alert">{listError}</p>}
 
-      {loading ? (
-        <p>Loading…</p>
-      ) : tasks.length === 0 ? (
-        <p>No tasks yet. Add one above.</p>
-      ) : (
-        <ul className="task-list">
-          {tasks.map((task) => (
-            <li key={task.id} className={task.done ? 'done' : ''}>
-              {task.title}
-            </li>
-          ))}
-        </ul>
-      )}
-    </main>
+        {loading ? (
+          <p>Loading…</p>
+        ) : tasks.length === 0 ? (
+          <p className="empty">No tasks yet. Add one above.</p>
+        ) : (
+          <ul className="task-list">
+            {tasks.map((task) => (
+              <TaskItem
+                key={task.id}
+                task={task}
+                onUpdated={handleTaskUpdated}
+                onDeleted={handleTaskDeleted}
+                onError={setListError}
+              />
+            ))}
+          </ul>
+        )}
+      </main>
+
+      <VersionFooter />
+    </div>
   );
 }
