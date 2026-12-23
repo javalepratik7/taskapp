@@ -46,6 +46,9 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: ./${{ matrix.service }}
+          # backend/Dockerfile ends with a "tools" stage (devDependencies, CMD node --version),
+          # so the backend must build the "runtime" stage. Empty = no target (frontend: last stage).
+          target: ${{ matrix.service == 'backend' && 'runtime' || '' }}
           push: true
           tags: |
             pratikjavale712/taskapp-${{ matrix.service }}:latest

@@ -28,6 +28,7 @@ Images on Docker Hub: `pratikjavale712/taskapp-backend` and `pratikjavale712/tas
 | 10 | [Troubleshooting](10-troubleshooting.md) | Fix real errors: symptom, cause and fix |
 | 11 | [Next steps](11-next-steps.md) | Learn about HTTPS, backups, migrations, rollbacks and scanning |
 | 12 | [Resource limits](12-resource-limits.md) | Cap each service's memory and CPU, and understand exit code 137 |
+| 13 | [Build targets](13-build-targets.md) | Split the backend into deps / runtime / tools stages and pick one with `--target` |
 
 ## Progress checklist
 
@@ -45,6 +46,7 @@ Tick each box (change `[ ]` to `[x]`) when you reach that guide's **Checkpoint**
 - [ ] [10 · Troubleshooting](10-troubleshooting.md): read through once, so you recognise the errors
 - [ ] [11 · Next steps](11-next-steps.md): pick one topic and try it
 - [ ] [12 · Resource limits](12-resource-limits.md): `docker stats` shows a real LIMIT for every service
+- [ ] [13 · Build targets](13-build-targets.md): `runtime` has no nodemon, `tools` does
 
 ## How each guide is laid out
 

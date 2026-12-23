@@ -42,7 +42,9 @@ services:
 
   # ---------- Express API ----------
   backend:
-    build: ./backend
+    build:
+      context: ./backend     # folder that holds the Dockerfile and code
+      target: runtime        # build only up to the "runtime" stage (no devDependencies)
     environment:
       DB_HOST: db            # the service name acts as the hostname
       DB_USER: ${MYSQL_USER}
