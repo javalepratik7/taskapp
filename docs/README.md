@@ -27,6 +27,7 @@ Images on Docker Hub: `pratikjavale712/taskapp-backend` and `pratikjavale712/tas
 | 09 | [Deploy to AWS EC2](09-deploy-ec2.md) | Run the app on a server, and deploy on every push |
 | 10 | [Troubleshooting](10-troubleshooting.md) | Fix real errors: symptom, cause and fix |
 | 11 | [Next steps](11-next-steps.md) | Learn about HTTPS, backups, migrations, rollbacks and scanning |
+| 12 | [Resource limits](12-resource-limits.md) | Cap each service's memory and CPU, and understand exit code 137 |
 
 ## Progress checklist
 
@@ -43,6 +44,7 @@ Tick each box (change `[ ]` to `[x]`) when you reach that guide's **Checkpoint**
 - [ ] [09 · Deploy to AWS EC2](09-deploy-ec2.md): app is live at `http://<EC2_PUBLIC_IP>:8080`, and deploys automatically
 - [ ] [10 · Troubleshooting](10-troubleshooting.md): read through once, so you recognise the errors
 - [ ] [11 · Next steps](11-next-steps.md): pick one topic and try it
+- [ ] [12 · Resource limits](12-resource-limits.md): `docker stats` shows a real LIMIT for every service
 
 ## How each guide is laid out
 

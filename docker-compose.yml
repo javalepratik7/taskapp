@@ -1,6 +1,15 @@
 # docker-compose.yml: runs the whole app (MySQL + Express API + React/nginx) with one command:
 #   docker compose up --build
 # Values like ${MYSQL_PASSWORD} are read from the .env file next to this file.
+#
+# Resource limits (see docs/12-resource-limits.md):
+#   mem_limit       hard ceiling. Going over it means the kernel kills the container:
+#                   exit code 137, "OOMKilled": true (OOM = out of memory).
+#   mem_reservation soft target, about half the limit. It isn't set aside up front. Only when the
+#                   host itself runs short of memory, containers using more than their
+#                   reservation get squeezed back toward it first.
+#   cpus            share of one CPU core. Going over it doesn't kill anything: the container
+#                   is just made to wait (throttled), so it runs slower.
 
 services:
   # ---------- MySQL database ----------
@@ -22,6 +31,14 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+    # MySQL 8 is the hungriest service: its InnoDB buffer pool alone is 128 MB by default,
+    # plus performance_schema and caches. Measured here: ~414 MiB at idle (81% of 512m), so
+    # 512m leaves only ~100 MiB for queries: fine for this app, the first thing to raise if
+    # it grows. Over 512m → MySQL is killed (exit 137); data in db-data is safe.
+    mem_limit: 512m
+    mem_reservation: 256m
+    # One full core for queries and startup. Over it → slowed down, not killed.
+    cpus: 1.0
 
   # ---------- Express API ----------
   backend:
@@ -37,6 +54,13 @@ services:
       db:
         condition: service_healthy   # wait until MySQL is actually ready
     # No "ports:" here: only the frontend's nginx talks to the backend, over Docker's network
+    # Measured here: ~72 MiB (Node runtime + Express + mysql2 pool). 256m gives ~3x headroom
+    # and still catches memory leaks early. Over 256m → the API is killed (exit 137).
+    mem_limit: 256m
+    mem_reservation: 128m
+    # Half a core: the API mostly waits on MySQL, so it needs little CPU.
+    # Over it → requests get slower, nothing is killed.
+    cpus: 0.5
 
   # ---------- React app served by nginx ----------
   frontend:
@@ -45,6 +69,13 @@ services:
       - "8080:80"            # open http://localhost:8080 on your machine
     depends_on:
       - backend              # nginx needs the "backend" hostname to exist when it starts
+    # nginx only serves static files and forwards /api. Measured here: ~18 MiB, so 128m is generous.
+    # Over 128m → nginx is killed (exit 137) and the site stops responding.
+    mem_limit: 128m
+    mem_reservation: 64m
+    # A quarter core is enough to serve files and proxy requests for a small app.
+    # Over it → pages load slower, nothing is killed.
+    cpus: 0.25
 
 # Named volume Docker manages for the MySQL data files
 volumes:
